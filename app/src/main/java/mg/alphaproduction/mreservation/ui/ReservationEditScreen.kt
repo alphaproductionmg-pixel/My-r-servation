@@ -2,6 +2,7 @@ package mg.alphaproduction.mreservation.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -573,7 +574,7 @@ private fun AddLineDialog(
                 androidx.compose.foundation.lazy.LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    androidx.compose.foundation.lazy.items(categories, key = { it.id }) { c ->
+                    items(categories, key = { it.id }) { c ->
                         FilterChip(
                             selected = selectedCategory?.id == c.id,
                             onClick = {
@@ -593,7 +594,7 @@ private fun AddLineDialog(
                     androidx.compose.foundation.lazy.LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        androidx.compose.foundation.lazy.items(services, key = { it.id }) { service ->
+                        items(services, key = { it.id }) { service ->
                             FilterChip(
                                 selected = selectedService?.id == service.id,
                                 onClick = { selectedService = service },

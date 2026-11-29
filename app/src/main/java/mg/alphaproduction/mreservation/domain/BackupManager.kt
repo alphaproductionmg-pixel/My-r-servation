@@ -181,7 +181,7 @@ object BackupManager {
 
     // ---------------------------------------------------------- sérialisation
 
-    private fun establishmentArray(db: AppDatabase): JSONArray = JSONArray().apply {
+    private suspend fun establishmentArray(db: AppDatabase): JSONArray = JSONArray().apply {
         for (e in db.backupDao().allEstablishments()) {
             put(JSONObject().apply {
                 put("id", e.id)
@@ -193,7 +193,7 @@ object BackupManager {
         }
     }
 
-    private fun categoryArray(db: AppDatabase): JSONArray = JSONArray().apply {
+    private suspend fun categoryArray(db: AppDatabase): JSONArray = JSONArray().apply {
         for (c in db.backupDao().allCategories()) {
             put(JSONObject().apply {
                 put("id", c.id)
@@ -204,7 +204,7 @@ object BackupManager {
         }
     }
 
-    private fun serviceArray(db: AppDatabase): JSONArray = JSONArray().apply {
+    private suspend fun serviceArray(db: AppDatabase): JSONArray = JSONArray().apply {
         for (s in db.backupDao().allServices()) {
             put(JSONObject().apply {
                 put("id", s.id)
@@ -222,7 +222,7 @@ object BackupManager {
         }
     }
 
-    private fun reservationArray(db: AppDatabase): JSONArray = JSONArray().apply {
+    private suspend fun reservationArray(db: AppDatabase): JSONArray = JSONArray().apply {
         for (r in db.backupDao().allReservations()) {
             put(JSONObject().apply {
                 put("id", r.id)
@@ -242,7 +242,7 @@ object BackupManager {
         }
     }
 
-    private fun lineArray(db: AppDatabase): JSONArray = JSONArray().apply {
+    private suspend fun lineArray(db: AppDatabase): JSONArray = JSONArray().apply {
         for (l in db.backupDao().allLines()) {
             put(JSONObject().apply {
                 put("id", l.id)
