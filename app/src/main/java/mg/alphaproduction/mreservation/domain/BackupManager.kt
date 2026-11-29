@@ -8,6 +8,7 @@ import mg.alphaproduction.mreservation.data.Establishment
 import mg.alphaproduction.mreservation.data.Reservation
 import mg.alphaproduction.mreservation.data.ReservationLine
 import mg.alphaproduction.mreservation.data.Service
+import androidx.room.withTransaction
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
