@@ -2,6 +2,8 @@ package mg.alphaproduction.mreservation.data
 
 import android.content.Context
 import androidx.room.Database
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
@@ -34,21 +36,52 @@ class Converters {
     entities = [
         Establishment::class,
         Category::class,
+        CategoryOption::class,
         Service::class,
         Reservation::class,
         ReservationLine::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun establishmentDao(): EstablishmentDao
     abstract fun categoryDao(): CategoryDao
+    abstract fun categoryOptionDao(): CategoryOptionDao
     abstract fun serviceDao(): ServiceDao
     abstract fun reservationDao(): ReservationDao
     abstract fun backupDao(): BackupDao
 
     companion object {
+        /**
+         * Migration 1 → 2 : ajoute les options personnalisées par catégorie
+         * et la colonne d'options choisies sur les lignes de réservation.
+         * Les données existantes sont conservées (exigence du cahier des charges).
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `category_options` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `categoryId` INTEGER NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `description` TEXT NOT NULL,
+                        `sortOrder` INTEGER NOT NULL,
+                        `archived` INTEGER NOT NULL,
+                        FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`) ON DELETE CASCADE
+                    )"""
+                )
+                db.execSQL(
+                    """CREATE INDEX IF NOT EXISTS `index_category_options_categoryId`
+                        ON `category_options` (`categoryId`)"""
+                )
+                db.execSQL(
+                    """ALTER TABLE `reservations`
+                        ADD COLUMN `selectedOptions` TEXT NOT NULL DEFAULT ''"""
+                )
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -59,6 +92,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "myreservation.db"
                 )
+                    .addMigrations(MIGRATION_1_2)
                     .build()
                     .also { instance = it }
             }

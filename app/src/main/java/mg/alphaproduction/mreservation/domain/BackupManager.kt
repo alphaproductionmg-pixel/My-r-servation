@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Base64
 import mg.alphaproduction.mreservation.data.AppDatabase
 import mg.alphaproduction.mreservation.data.Category
+import mg.alphaproduction.mreservation.data.CategoryOption
 import mg.alphaproduction.mreservation.data.Establishment
 import mg.alphaproduction.mreservation.data.Reservation
 import mg.alphaproduction.mreservation.data.ReservationLine
@@ -42,7 +43,7 @@ import javax.crypto.spec.SecretKeySpec
 object BackupManager {
 
     const val FORMAT = "myreservation.backup"
-    const val VERSION = 1
+    const val VERSION = 2
     private const val PBKDF2_ITERATIONS = 120_000
     private const val GCM_TAG_BITS = 128
 
@@ -60,6 +61,7 @@ object BackupManager {
         val payload = JSONObject().apply {
             put("establishment", establishmentArray(db))
             put("categories", categoryArray(db))
+            put("options", optionArray(db))
             put("services", serviceArray(db))
             put("reservations", reservationArray(db))
             put("lines", lineArray(db))
@@ -156,6 +158,8 @@ object BackupManager {
             ?: throw BackupException.Invalid("establishment")
         val categories = payload.optJSONArray("categories")?.let { parseCategories(it) }
             ?: throw BackupException.Invalid("categories")
+        val options = payload.optJSONArray("options")?.let { parseOptions(it) }
+            ?: emptyList()
         val services = payload.optJSONArray("services")?.let { parseServices(it) }
             ?: throw BackupException.Invalid("services")
         val reservations = payload.optJSONArray("reservations")?.let { parseReservations(it) }
@@ -168,11 +172,13 @@ object BackupManager {
             dao.clearLines()
             dao.clearReservations()
             dao.clearServices()
+            dao.clearOptions()
             dao.clearCategories()
             dao.clearEstablishment()
 
             db.establishmentDao().upsert(establishment)
             for (c in categories) db.categoryDao().insert(c)
+            for (o in options) db.categoryOptionDao().insert(o)
             for (s in services) db.serviceDao().insert(s)
             for (r in reservations) db.reservationDao().insert(r)
             db.reservationDao().insertLines(lines)
@@ -200,6 +206,19 @@ object BackupManager {
                 put("name", c.name)
                 put("sortOrder", c.sortOrder)
                 put("archived", c.archived)
+            })
+        }
+    }
+
+    private suspend fun optionArray(db: AppDatabase): JSONArray = JSONArray().apply {
+        for (o in db.backupDao().allOptions()) {
+            put(JSONObject().apply {
+                put("id", o.id)
+                put("categoryId", o.categoryId)
+                put("name", o.name)
+                put("description", o.description)
+                put("sortOrder", o.sortOrder)
+                put("archived", o.archived)
             })
         }
     }
@@ -238,6 +257,7 @@ object BackupManager {
                 put("createdAt", r.createdAt)
                 put("startDay", r.startDay)
                 put("endDay", r.endDay)
+                put("selectedOptions", r.selectedOptions)
             })
         }
     }
@@ -282,6 +302,18 @@ object BackupManager {
         )
     }
 
+    private fun parseOptions(a: JSONArray): List<CategoryOption> = (0 until a.length()).map { i ->
+        val o = a.getJSONObject(i)
+        CategoryOption(
+            id = o.optLong("id"),
+            categoryId = o.getLong("categoryId"),
+            name = o.getString("name"),
+            description = o.optString("description"),
+            sortOrder = o.optInt("sortOrder"),
+            archived = o.optBoolean("archived", false)
+        )
+    }
+
     private fun parseServices(a: JSONArray): List<Service> = (0 until a.length()).map { i ->
         val o = a.getJSONObject(i)
         Service(
@@ -318,7 +350,8 @@ object BackupManager {
             notes = o.optString("notes"),
             createdAt = o.optLong("createdAt"),
             startDay = o.optLong("startDay"),
-            endDay = o.optLong("endDay")
+            endDay = o.optLong("endDay"),
+            selectedOptions = o.optString("selectedOptions", "")
         )
     }
 

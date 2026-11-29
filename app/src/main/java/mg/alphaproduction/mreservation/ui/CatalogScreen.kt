@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,12 +33,14 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import mg.alphaproduction.mreservation.data.Category
+import mg.alphaproduction.mreservation.data.CategoryOption
 import mg.alphaproduction.mreservation.data.OccupancyMode
 import mg.alphaproduction.mreservation.data.PricingUnit
 import mg.alphaproduction.mreservation.data.Service
@@ -72,6 +78,10 @@ fun CatalogScreen(vm: MainViewModel) {
     val visibleCategories = allCategories.filter { showArchivedCat || !it.archived }
     val selectedCategory = visibleCategories.firstOrNull { it.id == selectedId }
         ?: visibleCategories.firstOrNull()
+    val allOptions by vm.categoryOptions.collectAsState()
+    val visibleOptions = allOptions.filter {
+        it.categoryId == selectedCategory?.id && (showArchivedSvc || !it.archived)
+    }
     val visibleServices = allServices.filter {
         it.categoryId == selectedCategory?.id && (showArchivedSvc || !it.archived)
     }
@@ -83,6 +93,9 @@ fun CatalogScreen(vm: MainViewModel) {
     var serviceDialogService by remember { mutableStateOf<Service?>(null) }
     var showServiceDialog by remember { mutableStateOf(false) }
     var serviceToArchive by remember { mutableStateOf<Service?>(null) }
+    var showOptionSheet by remember { mutableStateOf(false) }
+    var optionToEdit by remember { mutableStateOf<CategoryOption?>(null) }
+    var optionToDelete by remember { mutableStateOf<CategoryOption?>(null) }
 
     Scaffold(
         floatingActionButton = {
@@ -261,6 +274,71 @@ fun CatalogScreen(vm: MainViewModel) {
                 }
             }
 
+            // --------------------------------------- options personnalisées (maquette 3)
+            if (selectedCategory != null) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            s.optionsSection,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        TextButton(onClick = {
+                            optionToEdit = null
+                            showOptionSheet = true
+                        }) {
+                            Text("+ ${s.addOption}")
+                        }
+                    }
+                }
+                item {
+                    Text(
+                        s.optionsHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (visibleOptions.isEmpty()) {
+                    item {
+                        Text(s.noOptionsYet, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    items(visibleOptions, key = { it.id }) { option ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(option.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    if (option.description.isNotBlank()) {
+                                        Text(
+                                            option.description,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                IconButton(onClick = { optionToEdit = option; showOptionSheet = true }) {
+                                    Icon(Icons.Filled.Edit, contentDescription = s.edit)
+                                }
+                                IconButton(onClick = { optionToDelete = option }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = s.delete)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -274,6 +352,48 @@ fun CatalogScreen(vm: MainViewModel) {
                 }
             }
         }
+    }
+
+    if (showOptionSheet && selectedCategory != null) {
+        val categoryId = selectedCategory!!.id
+        val editing = optionToEdit
+        OptionSheet(
+            initial = editing,
+            onDismiss = {
+                showOptionSheet = false
+                optionToEdit = null
+            },
+            onConfirm = { name, description ->
+                showOptionSheet = false
+                scope.launch {
+                    vm.saveOption(
+                        CategoryOption(
+                            id = editing?.id ?: 0L,
+                            categoryId = categoryId,
+                            name = name,
+                            description = description,
+                            sortOrder = editing?.sortOrder ?: 0,
+                            archived = editing?.archived ?: false
+                        )
+                    )
+                    optionToEdit = null
+                }
+            }
+        )
+    }
+
+    optionToDelete?.let { option ->
+        ConfirmDialog(
+            title = s.delete,
+            message = s.confirmDeleteOption,
+            confirmLabel = s.delete,
+            destructive = true,
+            onConfirm = {
+                optionToDelete = null
+                scope.launch { vm.deleteOption(option.id) }
+            },
+            onDismiss = { optionToDelete = null }
+        )
     }
 
     if (showCategoryDialog) {
@@ -520,3 +640,70 @@ private fun occupancyLabel(mode: OccupancyMode, s: mg.alphaproduction.mreservati
         OccupancyMode.NIGHTS -> s.occNights
         OccupancyMode.QUANTITY -> s.occQuantity
     }
+
+/** Feuille « Ajouter / Modifier une option » (maquette 3). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OptionSheet(
+    initial: CategoryOption?,
+    onDismiss: () -> Unit,
+    onConfirm: (name: String, description: String) -> Unit
+) {
+    val s = LocalStrings.current
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var description by remember { mutableStateOf(initial?.description ?: "") }
+    var error by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                if (initial == null) s.addOption else s.editOption,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                s.optionsHint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it; error = false },
+                label = { Text(s.optionName) },
+                singleLine = true,
+                isError = error,
+                supportingText = if (error) {
+                    { Text(s.requiredName) }
+                } else null,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text(s.optionDescription) },
+                minLines = 3,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = {
+                    if (name.isBlank()) error = true
+                    else onConfirm(name.trim(), description.trim())
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(s.save)
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}

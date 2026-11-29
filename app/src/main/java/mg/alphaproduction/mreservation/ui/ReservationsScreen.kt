@@ -1,9 +1,15 @@
 package mg.alphaproduction.mreservation.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -85,15 +92,10 @@ fun ReservationsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(filters) { (status, label) ->
-                    SuggestionChip(
+                    FilterChip(
+                        selected = statusFilter == status,
                         onClick = { vm.statusFilter.value = status },
-                        label = {
-                            Text(
-                                label,
-                                color = if (statusFilter == status) MaterialTheme.colorScheme.onPrimaryContainer
-                                else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        label = { Text(label) }
                     )
                 }
             }
@@ -114,32 +116,44 @@ fun ReservationsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onOpen(r.id) },
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                            shape = MaterialTheme.shapes.medium
                         ) {
-                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(r.reference, style = MaterialTheme.typography.labelMedium)
-                                    Text(statusLabel(r.status), style = MaterialTheme.typography.labelMedium)
-                                }
-                                Text(r.clientName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                Text(
-                                    Format.range(r.startDay, r.endDay, lang),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                            Row(Modifier.height(IntrinsicSize.Min)) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(5.dp)
+                                        .fillMaxHeight()
+                                        .background(statusColor(r.status))
                                 )
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                Column(
+                                    Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(r.reference, style = MaterialTheme.typography.labelMedium)
+                                        StatusBadge(r.status)
+                                    }
+                                    Text(r.clientName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "${Format.moneyWithCurrency(r.total, currency, lang)} · " +
-                                            "${s.depositLabel} : ${Format.moneyWithCurrency(r.deposit, currency, lang)}",
-                                        style = MaterialTheme.typography.bodySmall
+                                        Format.range(r.startDay, r.endDay, lang),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Text(paymentLabel(r.paymentStatus), style = MaterialTheme.typography.labelSmall)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            "${Format.moneyWithCurrency(r.total, currency, lang)} · " +
+                                                "${s.depositLabel} : ${Format.moneyWithCurrency(r.deposit, currency, lang)}",
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        Text(paymentLabel(r.paymentStatus), style = MaterialTheme.typography.labelSmall)
+                                    }
                                 }
                             }
                         }

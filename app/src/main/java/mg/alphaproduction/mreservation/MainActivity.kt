@@ -128,7 +128,17 @@ private fun ReservationApp(vm: MainViewModel) {
                 }
             }
             composable("home") {
-                HomeScreen(vm, onNewReservation = { navController.navigate("reservation/0") })
+                HomeScreen(
+                    vm = vm,
+                    onNewReservation = { navController.navigate("reservation/0") },
+                    onNavigate = { route ->
+                        navController.navigate(route) {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
             }
             composable("calendar") { CalendarScreen(vm) }
             composable("reservations") {

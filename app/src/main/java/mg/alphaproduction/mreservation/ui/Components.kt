@@ -64,6 +64,24 @@ fun ConfirmDialog(
     )
 }
 
+/** Couleur de fond du badge selon le statut (chartre tropical). */
+fun statusColor(status: ReservationStatus): androidx.compose.ui.graphics.Color =
+    when (status) {
+        ReservationStatus.PENDING -> androidx.compose.ui.graphics.Color(0xFFFFE9A8)
+        ReservationStatus.CONFIRMED -> androidx.compose.ui.graphics.Color(0xFFCFF0EF)
+        ReservationStatus.COMPLETED -> androidx.compose.ui.graphics.Color(0xFFD9F2DC)
+        ReservationStatus.CANCELLED -> androidx.compose.ui.graphics.Color(0xFFE8E4DF)
+    }
+
+/** Couleur du texte du badge selon le statut. */
+fun statusOnColor(status: ReservationStatus): androidx.compose.ui.graphics.Color =
+    when (status) {
+        ReservationStatus.PENDING -> androidx.compose.ui.graphics.Color(0xFF7A5C00)
+        ReservationStatus.CONFIRMED -> androidx.compose.ui.graphics.Color(0xFF0B4F6C)
+        ReservationStatus.COMPLETED -> androidx.compose.ui.graphics.Color(0xFF1B5E20)
+        ReservationStatus.CANCELLED -> androidx.compose.ui.graphics.Color(0xFF6E645C)
+    }
+
 @Composable
 fun statusLabel(status: ReservationStatus): String = when (status) {
     ReservationStatus.PENDING -> LocalStrings.current.statusPending

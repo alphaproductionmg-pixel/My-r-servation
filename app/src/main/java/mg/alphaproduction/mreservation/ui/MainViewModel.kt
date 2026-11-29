@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mg.alphaproduction.mreservation.data.AppDatabase
 import mg.alphaproduction.mreservation.data.Category
+import mg.alphaproduction.mreservation.data.CategoryOption
 import mg.alphaproduction.mreservation.data.Establishment
+import mg.alphaproduction.mreservation.data.OptionSnapshot
 import mg.alphaproduction.mreservation.data.PaymentStatus
 import mg.alphaproduction.mreservation.data.Reservation
 import mg.alphaproduction.mreservation.data.ReservationLine
@@ -30,6 +32,8 @@ import mg.alphaproduction.mreservation.domain.ConflictInfo
 import mg.alphaproduction.mreservation.domain.Format
 import androidx.room.withTransaction
 import java.time.LocalDate
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Brouillon d'une ligne de réservation saisi dans l'interface. */
 data class LineDraft(
@@ -51,6 +55,7 @@ data class ReservationDraft(
     val paymentStatus: PaymentStatus = PaymentStatus.UNPAID,
     val deposit: Long = 0,
     val notes: String = "",
+    val selectedOptions: List<OptionSnapshot> = emptyList(),
     val lines: List<LineDraft>
 )
 
@@ -94,6 +99,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val services: StateFlow<List<Service>> = db.serviceDao().observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val categoryOptions: StateFlow<List<CategoryOption>> = db.categoryOptionDao().observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allReservations: StateFlow<List<Reservation>> = db.reservationDao().observeAll()
@@ -192,12 +200,57 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun setServiceActive(id: Long, active: Boolean) =
         db.serviceDao().setActive(id, active)
 
+    // ------------------------------------------------------ options (catégorie)
+    suspend fun saveOption(option: CategoryOption) {
+        if (option.id == 0L) {
+            val sort = db.categoryOptionDao().nextSortOrder(option.categoryId)
+            db.categoryOptionDao().insert(option.copy(sortOrder = sort))
+        } else {
+            db.categoryOptionDao().update(option)
+        }
+    }
+
+    suspend fun deleteOption(id: Long) = db.categoryOptionDao().delete(id)
+
     // ------------------------------------------------------------ réservations
     suspend fun getReservation(id: Long): Reservation? = db.reservationDao().get(id)
 
     suspend fun getLines(id: Long): List<ReservationLine> = db.reservationDao().linesOf(id)
 
+    /** Reconstruit les options choisies (JSON) pour l'édition. */
+    fun parseReservationOptions(reservation: Reservation): List<OptionSnapshot> =
+        optionsFromJson(reservation.selectedOptions)
+
     suspend fun getService(id: Long): Service? = db.serviceDao().get(id)
+
+    private fun optionsToJson(list: List<OptionSnapshot>): String =
+        JSONArray().apply {
+            for (o in list) {
+                put(
+                    JSONObject().apply {
+                        put("optionId", o.optionId)
+                        put("name", o.name)
+                        put("description", o.description)
+                    }
+                )
+            }
+        }.toString()
+
+    private fun optionsFromJson(json: String): List<OptionSnapshot> =
+        if (json.isBlank()) emptyList()
+        else try {
+            val arr = JSONArray(json)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                OptionSnapshot(
+                    optionId = o.optLong("optionId"),
+                    name = o.optString("name"),
+                    description = o.optString("description")
+                )
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
 
     /**
      * Enregistrement atomique : contrôle de disponibilité + écriture dans la
@@ -275,7 +328,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                                 deposit = deposit,
                                 notes = draft.notes,
                                 startDay = startDay,
-                                endDay = endDay
+                                endDay = endDay,
+                                selectedOptions = optionsToJson(draft.selectedOptions)
                             )
                         )
                     } else {
@@ -292,7 +346,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                                 deposit = deposit,
                                 notes = draft.notes,
                                 startDay = startDay,
-                                endDay = endDay
+                                endDay = endDay,
+                                selectedOptions = optionsToJson(draft.selectedOptions)
                             )
                         )
                         db.reservationDao().deleteLines(draft.id)

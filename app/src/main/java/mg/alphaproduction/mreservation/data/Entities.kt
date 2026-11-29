@@ -1,5 +1,6 @@
 package mg.alphaproduction.mreservation.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -34,6 +35,39 @@ data class Category(
     val name: String,
     val sortOrder: Int = 0,
     val archived: Boolean = false
+)
+
+/**
+ * Option personnalisée créée manuellement par l'utilisateur DANS une
+ * catégorie (nom + description libre). Ex. pour « Bateau » :
+ * « Vue lac — bungalows face au lac ».
+ */
+@Entity(
+    tableName = "category_options",
+    foreignKeys = [
+        ForeignKey(
+            entity = Category::class,
+            parentColumns = ["id"],
+            childColumns = ["categoryId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("categoryId")]
+)
+data class CategoryOption(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val categoryId: Long,
+    val name: String,
+    val description: String = "",
+    val sortOrder: Int = 0,
+    val archived: Boolean = false
+)
+
+/** Copie d'une option figée dans une ligne de réservation (historique). */
+data class OptionSnapshot(
+    val optionId: Long,
+    val name: String,
+    val description: String
 )
 
 /** Unité de tarification d'un service. */
@@ -105,7 +139,13 @@ data class Reservation(
     /** Min des lignes. */
     val startDay: Long = 0,
     /** Max des lignes (semi-ouvert). */
-    val endDay: Long = 0
+    val endDay: Long = 0,
+    /**
+     * Options choisies (catégories) figées en JSON au moment de la
+     * réservation : `[{"optionId":1,"name":"Vue lac","description":"..."}]`
+     */
+    @ColumnInfo(defaultValue = "")
+    val selectedOptions: String = ""
 ) {
     val solde: Long get() = total - deposit
 }
