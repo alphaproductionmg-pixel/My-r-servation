@@ -162,7 +162,7 @@ object BackupManager {
         val lines = payload.optJSONArray("lines")?.let { parseLines(it) }
             ?: throw BackupException.Invalid("lines")
 
-        androidx.room.withTransaction(db) {
+        db.withTransaction {
             val dao = db.backupDao()
             dao.clearLines()
             dao.clearReservations()
