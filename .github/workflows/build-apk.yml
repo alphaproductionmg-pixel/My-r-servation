@@ -27,7 +27,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
 
       - name: Build release APK
-        run: ./gradlew assembleRelease --no-daemon
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon 2>&1 | tee build.log
 
       - name: Collect APK
         run: |
@@ -54,4 +57,25 @@ jobs:
           else
             git commit -m "chore: build APK [skip ci]"
             git push
+          fi
+
+      # En cas d'échec : publie les erreurs en annotations (visibles sans
+      # télécharger les journaux) et commit build.log pour diagnostic complet.
+      - name: Report build failure
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f build.log ]; then
+            grep -E "^(e: |w: .*error|FAILURE:|> What went wrong|Caused by:|error:|Execution failed)" build.log | head -60 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            echo "::error::=== 40 dernières lignes ==="
+            tail -40 build.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f build.log
+            git commit -m "ci: build log échec [skip ci]" || true
+            git push || true
           fi
