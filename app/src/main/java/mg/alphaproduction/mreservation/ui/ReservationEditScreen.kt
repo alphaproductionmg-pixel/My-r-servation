@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -719,11 +720,11 @@ private fun AddLineDialog(
         )
     }
     var selectedService by remember { mutableStateOf(initial?.service) }
-    var quantityText by remember { mutableStateOf((initial?.draft.quantity ?: 1).toString()) }
-    var startDay by remember { mutableStateOf(initial?.draft.startDay ?: Format.today()) }
-    var endDay by remember { mutableStateOf(initial?.draft.endDay ?: Format.today()) }
-    var startTime by remember { mutableStateOf(initial?.draft.startTime) }
-    var endTime by remember { mutableStateOf(initial?.draft.endTime) }
+    var quantityText by remember { mutableStateOf((initial?.draft?.quantity ?: 1).toString()) }
+    var startDay by remember { mutableStateOf(initial?.draft?.startDay ?: Format.today()) }
+    var endDay by remember { mutableStateOf(initial?.draft?.endDay ?: Format.today()) }
+    var startTime by remember { mutableStateOf(initial?.draft?.startTime) }
+    var endTime by remember { mutableStateOf(initial?.draft?.endTime) }
     var error by remember { mutableStateOf<String?>(null) }
 
     val services = vm.services.value.filter {
@@ -742,7 +743,7 @@ private fun AddLineDialog(
                 androidx.compose.foundation.lazy.LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    androidx.compose.foundation.lazy.items(categories, key = { it.id }) { c ->
+                    items(categories, key = { it.id }) { c ->
                         FilterChip(
                             selected = selectedCategory?.id == c.id,
                             onClick = {
@@ -761,7 +762,7 @@ private fun AddLineDialog(
                     androidx.compose.foundation.lazy.LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        androidx.compose.foundation.lazy.items(services, key = { it.id }) { service ->
+                        items(services, key = { it.id }) { service ->
                             FilterChip(
                                 selected = selectedService?.id == service.id,
                                 onClick = { selectedService = service },
