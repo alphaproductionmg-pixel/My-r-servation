@@ -194,9 +194,9 @@ fun SettingsScreen(vm: MainViewModel) {
             }
 
             // ------------------------------------------------------------- version
+            val appContext = androidx.compose.ui.platform.LocalContext.current
             val version = try {
-                val pm = androidx.compose.ui.platform.LocalContext.current.packageManager
-                val info = pm.getPackageInfo(androidx.compose.ui.platform.LocalContext.current.packageName, 0)
+                val info = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
                 info.versionName ?: "1.0.0"
             } catch (e: Exception) {
                 "1.0.0"
