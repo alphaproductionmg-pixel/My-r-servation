@@ -28,9 +28,11 @@ Daemon will be stopped at the end of the build
 > Task :app:parseReleaseLocalResources
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
 > Task :app:javaPreCompileRelease
 > Task :app:extractProguardFiles
 > Task :app:mergeReleaseJniLibFolders
+> Task :app:processReleaseResources
 > Task :app:mergeReleaseNativeLibs NO-SOURCE
 > Task :app:stripReleaseDebugSymbols NO-SOURCE
 > Task :app:extractReleaseNativeSymbolTables NO-SOURCE
@@ -38,9 +40,8 @@ Daemon will be stopped at the end of the build
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
 > Task :app:checkReleaseDuplicateClasses
-> Task :app:processReleaseManifestForPackage
 > Task :app:mergeReleaseArtProfile
-> Task :app:processReleaseResources
+> Task :app:kspReleaseKotlin
 > Task :app:mergeExtDexRelease
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
@@ -51,32 +52,11 @@ Daemon will be stopped at the end of the build
 > Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
 > Task :app:validateSigningRelease
+> Task :app:optimizeReleaseResources
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
-> Task :app:optimizeReleaseResources
-> Task :app:kspReleaseKotlin
 
 > Task :app:compileReleaseKotlin FAILED
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/domain/BackupManager.kt:185:34 Suspend function 'suspend fun allEstablishments(): List<Establishment>' should be called only from a coroutine or another suspend function.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/domain/BackupManager.kt:197:34 Suspend function 'suspend fun allCategories(): List<Category>' should be called only from a coroutine or another suspend function.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/domain/BackupManager.kt:208:34 Suspend function 'suspend fun allServices(): List<Service>' should be called only from a coroutine or another suspend function.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/domain/BackupManager.kt:226:34 Suspend function 'suspend fun allReservations(): List<Reservation>' should be called only from a coroutine or another suspend function.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/domain/BackupManager.kt:246:34 Suspend function 'suspend fun allLines(): List<ReservationLine>' should be called only from a coroutine or another suspend function.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/CatalogScreen.kt:401:37 Unresolved reference 'verticalScroll'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:576:54 Unresolved reference 'items'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:576:78 Unresolved reference 'id'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:576:80 Unresolved reference 'it'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:576:91 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:577:25 @Composable invocations can only happen from the context of a @Composable function
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:578:66 Unresolved reference 'id'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:583:46 Unresolved reference 'name'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:596:58 Unresolved reference 'items'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:596:80 Unresolved reference 'id'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:596:82 Unresolved reference 'it'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:596:93 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:597:29 @Composable invocations can only happen from the context of a @Composable function
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:598:75 Unresolved reference 'id'.
-e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/ReservationEditScreen.kt:600:56 Unresolved reference 'name'.
 e: file:///home/runner/work/My-r-servation/My-r-servation/app/src/main/java/mg/alphaproduction/mreservation/ui/SettingsScreen.kt:197:27 Try catch is not supported around composable function invocations.
 
 FAILURE: Build failed with an exception.
@@ -92,5 +72,5 @@ Execution failed for task ':app:compileReleaseKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 54s
+BUILD FAILED in 2m 20s
 34 actionable tasks: 34 executed
