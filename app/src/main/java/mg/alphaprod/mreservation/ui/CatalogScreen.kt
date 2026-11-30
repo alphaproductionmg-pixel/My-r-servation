@@ -58,6 +58,7 @@ import mg.alphaprod.mreservation.data.CategoryOption
 import mg.alphaprod.mreservation.data.OccupancyMode
 import mg.alphaprod.mreservation.data.PricingUnit
 import mg.alphaprod.mreservation.data.Service
+import mg.alphaprod.mreservation.data.ServiceOption
 import mg.alphaprod.mreservation.domain.Format
 import mg.alphaprod.mreservation.i18n.LocalStrings
 
@@ -79,6 +80,7 @@ fun CatalogScreen(vm: MainViewModel) {
     val selectedCategory = visibleCategories.firstOrNull { it.id == selectedId }
         ?: visibleCategories.firstOrNull()
     val allOptions by vm.categoryOptions.collectAsState()
+    val allServiceOptions by vm.serviceOptions.collectAsState()
     val visibleOptions = allOptions.filter {
         it.categoryId == selectedCategory?.id && (showArchivedSvc || !it.archived)
     }
@@ -245,6 +247,21 @@ fun CatalogScreen(vm: MainViewModel) {
                             "${Format.moneyWithCurrency(service.price, currency, lang)} · ${unitLabel(service.unit, s)}",
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        val serviceOpts = allServiceOptions.filter {
+                            it.serviceId == service.id && !it.archived
+                        }
+                        if (serviceOpts.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                serviceOpts.forEach { opt ->
+                                    Text(
+                                        "• ${opt.name}" +
+                                            (if (opt.description.isNotBlank()) " — ${opt.description}" else ""),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -446,9 +463,17 @@ fun CatalogScreen(vm: MainViewModel) {
         ServiceDialog(
             service = serviceDialogService,
             categoryId = selectedCategory!!.id,
-            onConfirm = { service ->
+            initialOptions = serviceDialogService?.let { svc ->
+                vm.serviceOptions.value
+                    .filter { it.serviceId == svc.id && !it.archived }
+                    .map { it.name to it.description }
+            } ?: emptyList(),
+            onConfirm = { service, optionDrafts ->
                 showServiceDialog = false
-                scope.launch { vm.saveService(service) }
+                scope.launch {
+                    val savedId = vm.saveService(service)
+                    vm.replaceServiceOptions(savedId, optionDrafts)
+                }
             },
             onDismiss = { showServiceDialog = false }
         )
@@ -501,7 +526,8 @@ private fun CategoryDialog(
 private fun ServiceDialog(
     service: Service?,
     categoryId: Long,
-    onConfirm: (Service) -> Unit,
+    initialOptions: List<Pair<String, String>>,
+    onConfirm: (Service, List<Pair<String, String>>) -> Unit,
     onDismiss: () -> Unit
 ) {
     val s = LocalStrings.current
@@ -513,6 +539,10 @@ private fun ServiceDialog(
     var occupancy by remember { mutableStateOf(service?.occupancyMode ?: OccupancyMode.NONE) }
     var active by remember { mutableStateOf(service?.active ?: true) }
     var error by remember { mutableStateOf(false) }
+    var optionDrafts by remember { mutableStateOf(initialOptions) }
+    var optionName by remember { mutableStateOf("") }
+    var optionDesc by remember { mutableStateOf("") }
+    var optionError by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -590,6 +620,73 @@ private fun ServiceDialog(
                     Text(s.activeLabel, modifier = Modifier.padding(end = 8.dp))
                     Switch(checked = active, onCheckedChange = { active = it })
                 }
+
+                // ---- Options ajoutées librement par l'utilisateur (ex. Fabricant : Steinberg)
+                Spacer(Modifier.height(4.dp))
+                Text(s.optionsOnService, style = MaterialTheme.typography.labelLarge)
+                if (optionDrafts.isEmpty()) {
+                    Text(
+                        s.noOptionsYet,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                optionDrafts.forEachIndexed { index, (optName, optDescription) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(optName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            if (optDescription.isNotBlank()) {
+                                Text(
+                                    optDescription,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        IconButton(onClick = {
+                            optionDrafts = optionDrafts.filterIndexed { i, _ -> i != index }
+                        }) {
+                            Icon(Icons.Filled.Delete, contentDescription = s.delete)
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = optionName,
+                    onValueChange = { optionName = it; optionError = false },
+                    label = { Text(s.optionName) },
+                    singleLine = true,
+                    isError = optionError,
+                    supportingText = if (optionError) {
+                        { Text(s.requiredName) }
+                    } else null,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = optionDesc,
+                    onValueChange = { optionDesc = it },
+                    label = { Text(s.optionDescription) },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedButton(
+                    onClick = {
+                        if (optionName.isBlank()) {
+                            optionError = true
+                        } else {
+                            optionDrafts = optionDrafts + (optionName.trim() to optionDesc.trim())
+                            optionName = ""
+                            optionDesc = ""
+                            optionError = false
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("+ ${s.addOption}")
+                }
             }
         },
         confirmButton = {
@@ -610,7 +707,8 @@ private fun ServiceDialog(
                             active = active,
                             archived = service?.archived ?: false,
                             sortOrder = service?.sortOrder ?: 0
-                        )
+                        ),
+                        optionDrafts
                     )
                 }
             }) { Text(s.save) }

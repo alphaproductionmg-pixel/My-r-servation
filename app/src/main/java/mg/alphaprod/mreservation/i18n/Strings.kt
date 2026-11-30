@@ -92,6 +92,7 @@ interface Strings {
     val sectionPrestations: String
     val selectedOptions: String
     val editLine: String
+    val optionsOnService: String
 
     // Édition de réservation
     val newReservationTitle: String
@@ -272,12 +273,13 @@ object StringsFr : Strings {
     override val editOption = "Modifier l'option"
     override val optionName = "Nom de l'option"
     override val optionDescription = "Votre description"
-    override val noOptionsYet = "Aucune option pour cette catégorie."
+    override val noOptionsYet = "Aucune option pour le moment."
     override val confirmDeleteOption = "Supprimer définitivement cette option ?"
     override val optionsHint = "Créez vos propres champs : nom + description, pour plus de flexibilité."
     override val sectionPrestations = "Prestations"
     override val selectedOptions = "Options choisies"
     override val editLine = "Modifier la ligne"
+    override val optionsOnService = "Vos options sur ce service"
 
     override val newReservationTitle = "Nouvelle réservation"
     override val editReservationTitle = "Modifier la réservation"
@@ -457,12 +459,13 @@ object StringsEn : Strings {
     override val editOption = "Edit option"
     override val optionName = "Option name"
     override val optionDescription = "Your description"
-    override val noOptionsYet = "No option for this category."
+    override val noOptionsYet = "No option yet."
     override val confirmDeleteOption = "Permanently delete this option?"
     override val optionsHint = "Create your own fields: name + description, for more flexibility."
     override val sectionPrestations = "Services"
     override val selectedOptions = "Selected options"
     override val editLine = "Edit line"
+    override val optionsOnService = "Your options on this service"
 
     override val newReservationTitle = "New booking"
     override val editReservationTitle = "Edit booking"

@@ -38,10 +38,11 @@ class Converters {
         Category::class,
         CategoryOption::class,
         Service::class,
+        ServiceOption::class,
         Reservation::class,
         ReservationLine::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -49,6 +50,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun categoryOptionDao(): CategoryOptionDao
     abstract fun serviceDao(): ServiceDao
+    abstract fun serviceOptionDao(): ServiceOptionDao
     abstract fun reservationDao(): ReservationDao
     abstract fun backupDao(): BackupDao
 
@@ -82,6 +84,30 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Migration 2 → 3 : options ajoutées directement sur un service
+         * (l'utilisateur crée lui-même ses options, ex. « Fabricant : Steinberg »).
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `service_options` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `serviceId` INTEGER NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `description` TEXT NOT NULL,
+                        `sortOrder` INTEGER NOT NULL,
+                        `archived` INTEGER NOT NULL,
+                        FOREIGN KEY(`serviceId`) REFERENCES `services`(`id`) ON DELETE CASCADE
+                    )"""
+                )
+                db.execSQL(
+                    """CREATE INDEX IF NOT EXISTS `index_service_options_serviceId`
+                        ON `service_options` (`serviceId`)"""
+                )
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -92,7 +118,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "myreservation.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }

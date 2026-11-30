@@ -113,6 +113,21 @@ interface CategoryOptionDao {
 }
 
 @Dao
+interface ServiceOptionDao {
+    @Query("SELECT * FROM service_options ORDER BY sortOrder, name")
+    fun observeAll(): Flow<List<ServiceOption>>
+
+    @Query("SELECT * FROM service_options WHERE serviceId = :serviceId AND archived = 0 ORDER BY sortOrder, name")
+    suspend fun listForService(serviceId: Long): List<ServiceOption>
+
+    @Insert
+    suspend fun insert(option: ServiceOption): Long
+
+    @Query("DELETE FROM service_options WHERE serviceId = :serviceId")
+    suspend fun deleteAllForService(serviceId: Long)
+}
+
+@Dao
 interface ReservationDao {
     @Query("SELECT * FROM reservations ORDER BY startDay DESC, createdAt DESC")
     fun observeAll(): Flow<List<Reservation>>
@@ -221,6 +236,12 @@ interface BackupDao {
 
     @Query("DELETE FROM category_options")
     suspend fun clearOptions()
+
+    @Query("DELETE FROM service_options")
+    suspend fun clearServiceOptions()
+
+    @Query("SELECT * FROM service_options")
+    suspend fun allServiceOptions(): List<ServiceOption>
 
     @Query("SELECT * FROM category_options")
     suspend fun allOptions(): List<CategoryOption>

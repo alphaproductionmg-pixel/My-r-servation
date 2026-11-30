@@ -63,6 +63,31 @@ data class CategoryOption(
     val archived: Boolean = false
 )
 
+/**
+ * Option ajoutée par l'utilisateur DIRECTEMENT sur un service, au moment où
+ * il crée/édite ce service (ex. « Fabricant : Steinberg »). Descriptive.
+ */
+@Entity(
+    tableName = "service_options",
+    foreignKeys = [
+        ForeignKey(
+            entity = Service::class,
+            parentColumns = ["id"],
+            childColumns = ["serviceId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("serviceId")]
+)
+data class ServiceOption(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val serviceId: Long,
+    val name: String,
+    val description: String = "",
+    val sortOrder: Int = 0,
+    val archived: Boolean = false
+)
+
 /** Copie d'une option figée dans une ligne de réservation (historique). */
 data class OptionSnapshot(
     val optionId: Long,

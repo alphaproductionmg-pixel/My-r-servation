@@ -24,6 +24,7 @@ import mg.alphaprod.mreservation.data.Reservation
 import mg.alphaprod.mreservation.data.ReservationLine
 import mg.alphaprod.mreservation.data.ReservationStatus
 import mg.alphaprod.mreservation.data.Service
+import mg.alphaprod.mreservation.data.ServiceOption
 import mg.alphaprod.mreservation.data.SettingsStore
 import mg.alphaprod.mreservation.domain.Availability
 import mg.alphaprod.mreservation.domain.BackupManager
@@ -102,6 +103,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val categoryOptions: StateFlow<List<CategoryOption>> = db.categoryOptionDao().observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val serviceOptions: StateFlow<List<ServiceOption>> = db.serviceOptionDao().observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val allReservations: StateFlow<List<Reservation>> = db.reservationDao().observeAll()
@@ -185,12 +189,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // -------------------------------------------------------------- services
-    suspend fun saveService(service: Service) {
-        if (service.id == 0L) {
+    /** Enregistre le service et retourne son id (pour rattacher les options). */
+    suspend fun saveService(service: Service): Long {
+        return if (service.id == 0L) {
             val sort = db.serviceDao().nextSortOrder(service.categoryId)
             db.serviceDao().insert(service.copy(sortOrder = sort))
         } else {
             db.serviceDao().update(service)
+            service.id
+        }
+    }
+
+    /**
+     * Remplace les options d'un service par celles saisies par l'utilisateur
+     * dans la fiche service (nom + description, ajout libre).
+     */
+    suspend fun replaceServiceOptions(serviceId: Long, drafts: List<Pair<String, String>>) {
+        db.serviceOptionDao().deleteAllForService(serviceId)
+        drafts.forEachIndexed { index, (name, description) ->
+            db.serviceOptionDao().insert(
+                ServiceOption(
+                    serviceId = serviceId,
+                    name = name,
+                    description = description,
+                    sortOrder = index
+                )
+            )
         }
     }
 

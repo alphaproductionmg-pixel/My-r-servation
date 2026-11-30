@@ -9,6 +9,7 @@ import mg.alphaprod.mreservation.data.Establishment
 import mg.alphaprod.mreservation.data.Reservation
 import mg.alphaprod.mreservation.data.ReservationLine
 import mg.alphaprod.mreservation.data.Service
+import mg.alphaprod.mreservation.data.ServiceOption
 import androidx.room.withTransaction
 import org.json.JSONArray
 import org.json.JSONObject
@@ -43,7 +44,7 @@ import javax.crypto.spec.SecretKeySpec
 object BackupManager {
 
     const val FORMAT = "myreservation.backup"
-    const val VERSION = 2
+    const val VERSION = 3
     private const val PBKDF2_ITERATIONS = 120_000
     private const val GCM_TAG_BITS = 128
 
@@ -62,6 +63,7 @@ object BackupManager {
             put("establishment", establishmentArray(db))
             put("categories", categoryArray(db))
             put("options", optionArray(db))
+            put("serviceOptions", serviceOptionArray(db))
             put("services", serviceArray(db))
             put("reservations", reservationArray(db))
             put("lines", lineArray(db))
@@ -160,6 +162,8 @@ object BackupManager {
             ?: throw BackupException.Invalid("categories")
         val options = payload.optJSONArray("options")?.let { parseOptions(it) }
             ?: emptyList()
+        val serviceOptions = payload.optJSONArray("serviceOptions")?.let { parseServiceOptions(it) }
+            ?: emptyList()
         val services = payload.optJSONArray("services")?.let { parseServices(it) }
             ?: throw BackupException.Invalid("services")
         val reservations = payload.optJSONArray("reservations")?.let { parseReservations(it) }
@@ -173,6 +177,7 @@ object BackupManager {
             dao.clearReservations()
             dao.clearServices()
             dao.clearOptions()
+            dao.clearServiceOptions()
             dao.clearCategories()
             dao.clearEstablishment()
 
@@ -180,6 +185,7 @@ object BackupManager {
             for (c in categories) db.categoryDao().insert(c)
             for (o in options) db.categoryOptionDao().insert(o)
             for (s in services) db.serviceDao().insert(s)
+            for (o in serviceOptions) db.serviceOptionDao().insert(o)
             for (r in reservations) db.reservationDao().insert(r)
             db.reservationDao().insertLines(lines)
         }
@@ -215,6 +221,19 @@ object BackupManager {
             put(JSONObject().apply {
                 put("id", o.id)
                 put("categoryId", o.categoryId)
+                put("name", o.name)
+                put("description", o.description)
+                put("sortOrder", o.sortOrder)
+                put("archived", o.archived)
+            })
+        }
+    }
+
+    private suspend fun serviceOptionArray(db: AppDatabase): JSONArray = JSONArray().apply {
+        for (o in db.backupDao().allServiceOptions()) {
+            put(JSONObject().apply {
+                put("id", o.id)
+                put("serviceId", o.serviceId)
                 put("name", o.name)
                 put("description", o.description)
                 put("sortOrder", o.sortOrder)
@@ -307,6 +326,18 @@ object BackupManager {
         CategoryOption(
             id = o.optLong("id"),
             categoryId = o.getLong("categoryId"),
+            name = o.getString("name"),
+            description = o.optString("description"),
+            sortOrder = o.optInt("sortOrder"),
+            archived = o.optBoolean("archived", false)
+        )
+    }
+
+    private fun parseServiceOptions(a: JSONArray): List<ServiceOption> = (0 until a.length()).map { i ->
+        val o = a.getJSONObject(i)
+        ServiceOption(
+            id = o.optLong("id"),
+            serviceId = o.getLong("serviceId"),
             name = o.getString("name"),
             description = o.optString("description"),
             sortOrder = o.optInt("sortOrder"),

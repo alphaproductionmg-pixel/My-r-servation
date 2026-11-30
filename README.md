@@ -44,7 +44,7 @@ qui compile l'APK et :
 
 1. le dépose dans **Actions → artefact `MyReservation-APK`** (téléchargement
    depuis l'onglet Artifacts de la page d'exécution) ;
-2. le commit dans le dépôt : [`artifacts/MyReservation-v1.1.0.apk`](artifacts/).
+2. le commit dans le dépôt : [`artifacts/MyReservation-v1.1.1.apk`](artifacts/).
 
 ### Sur votre ordinateur
 

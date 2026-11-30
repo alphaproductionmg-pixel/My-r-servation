@@ -799,6 +799,21 @@ private fun AddLineDialog(
                 }
 
                 selectedService?.let { service ->
+                    // Options créées par l'utilisateur sur ce service (descriptives).
+                    val serviceOpts = vm.serviceOptions.value.filter {
+                        it.serviceId == service.id && !it.archived
+                    }
+                    if (serviceOpts.isNotEmpty()) {
+                        Text(s.optionsOnService, style = MaterialTheme.typography.labelLarge)
+                        serviceOpts.forEach { o ->
+                            Text(
+                                "• ${o.name}" +
+                                    (if (o.description.isNotBlank()) " — ${o.description}" else ""),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                     val (ns, ne) = Availability.normalize(startDay, endDay)
                     val qty = (quantityText.toIntOrNull() ?: 1).coerceAtLeast(1)
                     val amount = Format.lineTotal(service.price, qty, service.unit, ns, ne)
