@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.ui
+package mg.alphaprod.mreservation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,10 +41,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import mg.alphaproduction.mreservation.data.Reservation
-import mg.alphaproduction.mreservation.data.ReservationStatus
-import mg.alphaproduction.mreservation.domain.Format
-import mg.alphaproduction.mreservation.i18n.LocalStrings
+import mg.alphaprod.mreservation.data.Reservation
+import mg.alphaprod.mreservation.data.ReservationStatus
+import mg.alphaprod.mreservation.domain.Format
+import mg.alphaprod.mreservation.i18n.LocalStrings
 
 /**
  * Accueil « cockpit » (maquette 1) : bandeau du jour, KPI,
@@ -363,5 +363,5 @@ fun StatusBadge(status: ReservationStatus) {
 /** Code langue courant (fr/en) pour les formats. */
 @Composable
 fun langCode(): String = LocalStrings.current.let {
-    if (it === mg.alphaproduction.mreservation.i18n.StringsEn) "en" else "fr"
+    if (it === mg.alphaprod.mreservation.i18n.StringsEn) "en" else "fr"
 }

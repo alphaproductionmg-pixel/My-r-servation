@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.data
+package mg.alphaprod.mreservation.data
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

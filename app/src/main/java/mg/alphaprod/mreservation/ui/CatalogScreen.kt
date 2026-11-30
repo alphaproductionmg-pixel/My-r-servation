@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.ui
+package mg.alphaprod.mreservation.ui
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -53,13 +53,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import mg.alphaproduction.mreservation.data.Category
-import mg.alphaproduction.mreservation.data.CategoryOption
-import mg.alphaproduction.mreservation.data.OccupancyMode
-import mg.alphaproduction.mreservation.data.PricingUnit
-import mg.alphaproduction.mreservation.data.Service
-import mg.alphaproduction.mreservation.domain.Format
-import mg.alphaproduction.mreservation.i18n.LocalStrings
+import mg.alphaprod.mreservation.data.Category
+import mg.alphaprod.mreservation.data.CategoryOption
+import mg.alphaprod.mreservation.data.OccupancyMode
+import mg.alphaprod.mreservation.data.PricingUnit
+import mg.alphaprod.mreservation.data.Service
+import mg.alphaprod.mreservation.domain.Format
+import mg.alphaprod.mreservation.i18n.LocalStrings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -622,7 +622,7 @@ private fun ServiceDialog(
 }
 
 @Composable
-private fun unitLabel(unit: PricingUnit, s: mg.alphaproduction.mreservation.i18n.Strings): String =
+private fun unitLabel(unit: PricingUnit, s: mg.alphaprod.mreservation.i18n.Strings): String =
     when (unit) {
         PricingUnit.PER_NIGHT -> s.unitPerNight
         PricingUnit.PER_TRIP -> s.unitPerTrip
@@ -634,7 +634,7 @@ private fun unitLabel(unit: PricingUnit, s: mg.alphaproduction.mreservation.i18n
     }
 
 @Composable
-private fun occupancyLabel(mode: OccupancyMode, s: mg.alphaproduction.mreservation.i18n.Strings): String =
+private fun occupancyLabel(mode: OccupancyMode, s: mg.alphaprod.mreservation.i18n.Strings): String =
     when (mode) {
         OccupancyMode.NONE -> s.occNone
         OccupancyMode.NIGHTS -> s.occNights

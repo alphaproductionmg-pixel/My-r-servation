@@ -1,7 +1,7 @@
-package mg.alphaproduction.mreservation.domain
+package mg.alphaprod.mreservation.domain
 
-import mg.alphaproduction.mreservation.data.AppDatabase
-import mg.alphaproduction.mreservation.data.OccupancyMode
+import mg.alphaprod.mreservation.data.AppDatabase
+import mg.alphaprod.mreservation.data.OccupancyMode
 
 /** Conflit de disponibilité détecté lors de l'enregistrement. */
 data class ConflictInfo(

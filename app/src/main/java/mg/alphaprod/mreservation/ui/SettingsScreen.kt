@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.ui
+package mg.alphaprod.mreservation.ui
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,8 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import mg.alphaproduction.mreservation.domain.BackupManager
-import mg.alphaproduction.mreservation.i18n.LocalStrings
+import mg.alphaprod.mreservation.domain.BackupManager
+import mg.alphaprod.mreservation.i18n.LocalStrings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -315,7 +315,7 @@ fun SettingsScreen(vm: MainViewModel) {
 
 private enum class ImportStage { NONE, PASSWORD, CONFIRM }
 
-private fun errorMessage(e: Throwable?, s: mg.alphaproduction.mreservation.i18n.Strings): String =
+private fun errorMessage(e: Throwable?, s: mg.alphaprod.mreservation.i18n.Strings): String =
     when (e) {
         is BackupManager.BackupException.WrongPassword -> s.wrongPassword
         is BackupManager.BackupException.UnsupportedVersion -> s.tooNewBackup

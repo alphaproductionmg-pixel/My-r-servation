@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.ui
+package mg.alphaprod.mreservation.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,9 +14,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import mg.alphaproduction.mreservation.data.PaymentStatus
-import mg.alphaproduction.mreservation.data.ReservationStatus
-import mg.alphaproduction.mreservation.i18n.LocalStrings
+import mg.alphaprod.mreservation.data.PaymentStatus
+import mg.alphaprod.mreservation.data.ReservationStatus
+import mg.alphaprod.mreservation.i18n.LocalStrings
 
 /** Carte de section avec titre. */
 @Composable

@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation
+package mg.alphaprod.mreservation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -32,17 +32,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import mg.alphaproduction.mreservation.i18n.LocalStrings
-import mg.alphaproduction.mreservation.i18n.stringsFor
-import mg.alphaproduction.mreservation.ui.AppTheme
-import mg.alphaproduction.mreservation.ui.CalendarScreen
-import mg.alphaproduction.mreservation.ui.CatalogScreen
-import mg.alphaproduction.mreservation.ui.HomeScreen
-import mg.alphaproduction.mreservation.ui.MainViewModel
-import mg.alphaproduction.mreservation.ui.ReservationEditScreen
-import mg.alphaproduction.mreservation.ui.ReservationsScreen
-import mg.alphaproduction.mreservation.ui.SettingsScreen
-import mg.alphaproduction.mreservation.ui.SetupScreen
+import mg.alphaprod.mreservation.i18n.LocalStrings
+import mg.alphaprod.mreservation.i18n.stringsFor
+import mg.alphaprod.mreservation.ui.AppTheme
+import mg.alphaprod.mreservation.ui.CalendarScreen
+import mg.alphaprod.mreservation.ui.CatalogScreen
+import mg.alphaprod.mreservation.ui.HomeScreen
+import mg.alphaprod.mreservation.ui.MainViewModel
+import mg.alphaprod.mreservation.ui.ReservationEditScreen
+import mg.alphaprod.mreservation.ui.ReservationsScreen
+import mg.alphaprod.mreservation.ui.SettingsScreen
+import mg.alphaprod.mreservation.ui.SetupScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

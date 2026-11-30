@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.i18n
+package mg.alphaprod.mreservation.i18n
 
 import androidx.compose.runtime.staticCompositionLocalOf
 

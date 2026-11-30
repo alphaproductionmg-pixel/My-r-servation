@@ -44,7 +44,7 @@ qui compile l'APK et :
 
 1. le dépose dans **Actions → artefact `MyReservation-APK`** (téléchargement
    depuis l'onglet Artifacts de la page d'exécution) ;
-2. le commit dans le dépôt : [`artifacts/MyReservation-v1.0.0.apk`](artifacts/).
+2. le commit dans le dépôt : [`artifacts/MyReservation-v1.1.0.apk`](artifacts/).
 
 ### Sur votre ordinateur
 
@@ -55,9 +55,10 @@ Prérequis : JDK 17, Android Studio (ou SDK Android 34).
 # APK : app/build/outputs/apk/release/app-release.apk
 ```
 
-> L'APK de démonstration est signé avec la clé de débogage pour être
-> installable directement. Pour une distribution sérieuse, remplacer par une
-> clé de production stockée hors du dépôt (voir `app/build.gradle.kts`).
+> L'APK est signé avec la **clé fixe de démonstration** du dépôt
+> (`keystore/release.p12`) : toutes les versions futures s'installent par-dessus
+> sans désinstaller. Pour une distribution sérieuse ou le Play Store, remplacer
+> par une clé de production stockée hors du dépôt (voir `app/build.gradle.kts`).
 
 Installation sur le téléphone : copier l'APK, autoriser « Installer des
 applications inconnues » pour le gestionnaire de fichiers/navigateur, ouvrir
@@ -66,7 +67,7 @@ le fichier.
 ## Architecture
 
 ```text
-app/src/main/java/mg/alphaproduction/mreservation/
+app/src/main/java/mg/alphaprod/mreservation/
 ├── MainActivity.kt            Navigation Compose + barre d'onglets
 ├── data/                      Room (SQLite) : entités, DAO, base, préférences
 ├── domain/                    Règles métier : disponibilité, formatage, sauvegarde

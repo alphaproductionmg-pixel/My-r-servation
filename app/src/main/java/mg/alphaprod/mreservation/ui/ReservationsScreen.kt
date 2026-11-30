@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.ui
+package mg.alphaprod.mreservation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -37,9 +37,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import mg.alphaproduction.mreservation.data.ReservationStatus
-import mg.alphaproduction.mreservation.domain.Format
-import mg.alphaproduction.mreservation.i18n.LocalStrings
+import mg.alphaprod.mreservation.data.ReservationStatus
+import mg.alphaprod.mreservation.domain.Format
+import mg.alphaprod.mreservation.i18n.LocalStrings
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable

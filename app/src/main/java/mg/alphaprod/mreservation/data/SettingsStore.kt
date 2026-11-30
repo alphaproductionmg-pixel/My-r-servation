@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.data
+package mg.alphaprod.mreservation.data
 
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow

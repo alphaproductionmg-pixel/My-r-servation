@@ -1,14 +1,14 @@
-package mg.alphaproduction.mreservation.domain
+package mg.alphaprod.mreservation.domain
 
 import android.net.Uri
 import android.util.Base64
-import mg.alphaproduction.mreservation.data.AppDatabase
-import mg.alphaproduction.mreservation.data.Category
-import mg.alphaproduction.mreservation.data.CategoryOption
-import mg.alphaproduction.mreservation.data.Establishment
-import mg.alphaproduction.mreservation.data.Reservation
-import mg.alphaproduction.mreservation.data.ReservationLine
-import mg.alphaproduction.mreservation.data.Service
+import mg.alphaprod.mreservation.data.AppDatabase
+import mg.alphaprod.mreservation.data.Category
+import mg.alphaprod.mreservation.data.CategoryOption
+import mg.alphaprod.mreservation.data.Establishment
+import mg.alphaprod.mreservation.data.Reservation
+import mg.alphaprod.mreservation.data.ReservationLine
+import mg.alphaprod.mreservation.data.Service
 import androidx.room.withTransaction
 import org.json.JSONArray
 import org.json.JSONObject
@@ -322,9 +322,9 @@ object BackupManager {
             name = o.getString("name"),
             description = o.optString("description"),
             price = o.optLong("price"),
-            unit = mg.alphaproduction.mreservation.data.PricingUnit.valueOf(o.getString("unit")),
+            unit = mg.alphaprod.mreservation.data.PricingUnit.valueOf(o.getString("unit")),
             capacity = o.optInt("capacity"),
-            occupancyMode = mg.alphaproduction.mreservation.data.OccupancyMode.valueOf(
+            occupancyMode = mg.alphaprod.mreservation.data.OccupancyMode.valueOf(
                 o.getString("occupancyMode")
             ),
             active = o.optBoolean("active", true),
@@ -341,8 +341,8 @@ object BackupManager {
             clientName = o.getString("clientName"),
             clientPhone = o.optString("clientPhone"),
             clientEmail = o.optString("clientEmail"),
-            status = mg.alphaproduction.mreservation.data.ReservationStatus.valueOf(o.getString("status")),
-            paymentStatus = mg.alphaproduction.mreservation.data.PaymentStatus.valueOf(
+            status = mg.alphaprod.mreservation.data.ReservationStatus.valueOf(o.getString("status")),
+            paymentStatus = mg.alphaprod.mreservation.data.PaymentStatus.valueOf(
                 o.getString("paymentStatus")
             ),
             total = o.optLong("total"),
@@ -363,7 +363,7 @@ object BackupManager {
             serviceId = o.getLong("serviceId"),
             serviceName = o.getString("serviceName"),
             unitPrice = o.optLong("unitPrice"),
-            unit = mg.alphaproduction.mreservation.data.PricingUnit.valueOf(o.getString("unit")),
+            unit = mg.alphaprod.mreservation.data.PricingUnit.valueOf(o.getString("unit")),
             quantity = o.optInt("quantity", 1),
             startDay = o.getLong("startDay"),
             endDay = o.getLong("endDay"),

@@ -6,24 +6,36 @@ plugins {
 }
 
 android {
-    namespace = "mg.alphaproduction.mreservation"
+    namespace = "mg.alphaprod.mreservation"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "mg.alphaproduction.mreservation"
+        applicationId = "mg.alphaprod.mreservation"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+    }
+
+    // Clé de signature FIXE commitée dans le dépôt : tous les builds partagent
+    // la même signature → les mises à jour s'installent par-dessus sans
+    // désinstaller l'ancienne version.
+    // ⚠️ Clé de démonstration (publique) : pour une distribution sérieuse ou le
+    // Play Store, utiliser une clé de production stockée HORS du dépôt.
+    signingConfigs {
+        create("release") {
+            storeFile = rootProject.file("keystore/release.p12")
+            storeType = "PKCS12"
+            storePassword = "myreservation"
+            keyAlias = "release"
+            keyPassword = "myreservation"
+        }
     }
 
     buildTypes {
         release {
-            // L'APK de démonstration est signé avec la clé de débogage afin d'être
-            // installable directement. Pour un usage commercial, remplacer par une
-            // clé de production stockée hors du dépôt.
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

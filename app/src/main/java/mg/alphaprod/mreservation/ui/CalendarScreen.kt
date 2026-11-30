@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.ui
+package mg.alphaprod.mreservation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,8 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import mg.alphaproduction.mreservation.domain.Format
-import mg.alphaproduction.mreservation.i18n.LocalStrings
+import mg.alphaprod.mreservation.domain.Format
+import mg.alphaprod.mreservation.i18n.LocalStrings
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -117,7 +117,7 @@ fun CalendarScreen(vm: MainViewModel) {
                                     isSelected = day == selectedDay,
                                     isToday = day == today,
                                     hasBookings = allReservations.any { r ->
-                                        r.status != mg.alphaproduction.mreservation.data.ReservationStatus.CANCELLED &&
+                                        r.status != mg.alphaprod.mreservation.data.ReservationStatus.CANCELLED &&
                                             r.startDay <= day && r.endDay > day
                                     },
                                     onClick = { selectedDay = day }

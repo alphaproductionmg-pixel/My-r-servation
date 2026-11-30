@@ -1,4 +1,4 @@
-package mg.alphaproduction.mreservation.ui
+package mg.alphaprod.mreservation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,17 +58,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import mg.alphaproduction.mreservation.data.Category
-import mg.alphaproduction.mreservation.data.OccupancyMode
-import mg.alphaproduction.mreservation.data.OptionSnapshot
-import mg.alphaproduction.mreservation.data.PaymentStatus
-import mg.alphaproduction.mreservation.data.PricingUnit
-import mg.alphaproduction.mreservation.data.ReservationStatus
-import mg.alphaproduction.mreservation.data.Service
-import mg.alphaproduction.mreservation.domain.Availability
-import mg.alphaproduction.mreservation.domain.ConflictInfo
-import mg.alphaproduction.mreservation.domain.Format
-import mg.alphaproduction.mreservation.i18n.LocalStrings
+import mg.alphaprod.mreservation.data.Category
+import mg.alphaprod.mreservation.data.OccupancyMode
+import mg.alphaprod.mreservation.data.OptionSnapshot
+import mg.alphaprod.mreservation.data.PaymentStatus
+import mg.alphaprod.mreservation.data.PricingUnit
+import mg.alphaprod.mreservation.data.ReservationStatus
+import mg.alphaprod.mreservation.data.Service
+import mg.alphaprod.mreservation.domain.Availability
+import mg.alphaprod.mreservation.domain.ConflictInfo
+import mg.alphaprod.mreservation.domain.Format
+import mg.alphaprod.mreservation.i18n.LocalStrings
 
 private data class LineUi(
     val draft: LineDraft,

@@ -1,7 +1,7 @@
-package mg.alphaproduction.mreservation.domain
+package mg.alphaprod.mreservation.domain
 
-import mg.alphaproduction.mreservation.data.PricingUnit
-import mg.alphaproduction.mreservation.data.ReservationLine
+import mg.alphaprod.mreservation.data.PricingUnit
+import mg.alphaprod.mreservation.data.ReservationLine
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
